@@ -14,13 +14,26 @@ Il codice arriva da SPID nella forma `TINIT-RSSMRA85T10A562S` e da CIE senza pre
 
 Il controllo del formato e del carattere di controllo (omocodie comprese) è nel vincolo `SymbolonCodiceFiscale`.
 
+### Controllo dei codici attuali
+
+Prima di attivare l'accesso, e prima di rendere il campo unico e controllato, conviene vedere quali account non potrebbero entrare:
+
+```bash
+drush symbolon:verifica-codici                    # elenca gli account da correggere
+drush symbolon:verifica-codici --senza-mancanti   # solo codici sbagliati o doppi
+drush symbolon:verifica-codici --format=csv > codici.csv
+```
+
+Il comando non cambia nulla. Segnala i codici che mancano, quelli scritti male, quelli con l'ultimo carattere che non torna e quelli uguali a quelli di un altro account (confronto in maiuscolo e senza spazi), con i totali. L'elenco contiene codici fiscali: il file CSV va trattato come dato personale e cancellato dopo l'uso.
+
 ## Stato
 
 In sviluppo. Per ora ci sono:
 
 - la pagina delle impostazioni (*Configurazione → Persone → Sýmbolon*), con i dati dell'ente, SPID e CIE;
 - il permesso *Amministrare Sýmbolon*;
-- il vincolo di validazione del codice fiscale.
+- il vincolo di validazione del codice fiscale;
+- il comando `drush symbolon:verifica-codici`.
 
 Seguiranno:
 
