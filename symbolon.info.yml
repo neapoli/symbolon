@@ -1,0 +1,11 @@
+name: "Sýmbolon"
+description: "Sýmbolon, dal greco «contrassegno», fa accedere il personale della scuola con SPID e CIE, riconoscendolo dal codice fiscale."
+package: "Neapoli"
+version: 1.0.0-dev
+
+type: module
+core_version_requirement: ^10.3 || ^11 || ^12
+configure: symbolon.settings
+dependencies:
+  - drupal:user
+  - christes:christes

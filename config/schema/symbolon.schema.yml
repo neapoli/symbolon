@@ -1,0 +1,45 @@
+symbolon.settings:
+  type: config_object
+  label: 'Impostazioni di Sýmbolon'
+  mapping:
+    attivo:
+      type: boolean
+      label: 'Accesso con SPID e CIE attivo'
+    ente:
+      type: mapping
+      label: "Dati dell'ente"
+      mapping:
+        nome:
+          type: label
+          label: "Nome dell'ente"
+        codice_ipa:
+          type: string
+          label: 'Codice IPA'
+        email:
+          type: email
+          label: 'Email di contatto'
+        telefono:
+          type: string
+          label: 'Telefono di contatto'
+    spid:
+      type: mapping
+      label: 'SPID'
+      mapping:
+        attivo:
+          type: boolean
+          label: 'SPID attivo'
+        livello:
+          type: string
+          label: 'Livello di autenticazione SPID'
+          constraints:
+            Choice:
+              - SpidL1
+              - SpidL2
+              - SpidL3
+    cie:
+      type: mapping
+      label: 'CIE'
+      mapping:
+        attivo:
+          type: boolean
+          label: 'CIE attiva'

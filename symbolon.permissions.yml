@@ -1,0 +1,4 @@
+administer symbolon:
+  title: 'Amministrare Sýmbolon'
+  description: "Impostare l'accesso con SPID e CIE: dati dell'ente, livelli, attivazione."
+  restrict access: true

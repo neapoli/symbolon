@@ -1,0 +1,4 @@
+services:
+  logger.channel.symbolon:
+    parent: logger.channel_base
+    arguments: ['symbolon']

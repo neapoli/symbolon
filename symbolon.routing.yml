@@ -1,0 +1,7 @@
+symbolon.settings:
+  path: '/admin/config/people/symbolon'
+  defaults:
+    _form: '\Drupal\symbolon\Form\SymbolonSettingsForm'
+    _title: 'Sýmbolon – Accesso SPID e CIE'
+  requirements:
+    _permission: 'administer symbolon'

@@ -1,0 +1,25 @@
+<?php
+
+/**
+ * @file
+ * Sýmbolon: accesso del personale con SPID e CIE.
+ *
+ * Il personale si riconosce dal codice fiscale, che SPID e CIE danno sempre:
+ * si usa il campo «field_codice_fiscale» dell'utente creato da Chrístes, e
+ * si accetta solo chi ha già un account con quel codice. Non si creano mai
+ * account nuovi.
+ *
+ * Gli hook sono procedurali per restare compatibili con Drupal 10.3.
+ */
+
+use Drupal\Core\Routing\RouteMatchInterface;
+
+/**
+ * Implements hook_help().
+ */
+function symbolon_help($route_name, RouteMatchInterface $route_match) {
+  if ($route_name === 'help.page.symbolon') {
+    return '<p>' . t("Sýmbolon fa accedere il personale della scuola con SPID e CIE. La persona viene riconosciuta dal codice fiscale scritto nel suo account: chi non ha un account con quel codice non entra, e nessun account viene creato.") . '</p>';
+  }
+  return NULL;
+}

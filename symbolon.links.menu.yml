@@ -1,0 +1,5 @@
+symbolon.settings:
+  title: 'Sýmbolon – Accesso SPID e CIE'
+  description: "Accesso del personale con SPID e CIE, riconosciuto dal codice fiscale."
+  parent: user.admin_index
+  route_name: symbolon.settings

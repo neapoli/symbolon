@@ -1,0 +1,30 @@
+{
+    "name": "neapoli/symbolon",
+    "type": "drupal-module",
+    "description": "Sýmbolon, dal greco contrassegno, fa accedere il personale della scuola con SPID e CIE, riconoscendolo dal codice fiscale",
+    "keywords": [
+        "Drupal",
+        "module",
+        "Sýmbolon",
+        "SPID",
+        "CIE"
+    ],
+    "homepage": "https://github.com/neapoli/symbolon",
+    "license": "AGPL-3.0-only",
+    "authors": [
+        {
+            "name": "Crescenzo Velleca",
+            "email": "info@softwebadvice.com",
+            "role": "Maintainer"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/neapoli/symbolon/issues",
+        "source": "https://github.com/neapoli/symbolon"
+    },
+    "require": {
+        "drupal/core": "^10.3 || ^11 || ^12"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}

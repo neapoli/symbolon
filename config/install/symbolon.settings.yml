@@ -1,0 +1,12 @@
+langcode: it
+attivo: false
+ente:
+  nome: ''
+  codice_ipa: ''
+  email: ''
+  telefono: ''
+spid:
+  attivo: true
+  livello: SpidL2
+cie:
+  attivo: true
