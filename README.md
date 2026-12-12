@@ -10,13 +10,15 @@ Funziona con Drupal 10.3 e successivi, 11 e 12. Ogni scuola aderisce da sé, com
 
 Si usa il campo **Codice fiscale** dell'utente (`field_codice_fiscale`), creato da Chrístes, di cui Sýmbolon è un sottomodulo di fatto: lo stesso dato che usano Entýpa e Psiphos. Sýmbolon non aggiunge campi suoi.
 
-Il codice arriva da SPID nella forma `TINIT-RSSMRA85T10A562S` e da CIE senza prefisso: il prefisso si toglie e il resto si confronta in maiuscolo. Se il codice manca o compare in più di un account, l'accesso viene rifiutato.
+Nel campo il codice si scrive **senza prefisso**, solo le 16 lettere e cifre. SPID e CIE lo mandano nella forma eIDAS `TINIT-RSSMRA85T10A562S`: all'accesso il prefisso `TINIT-`, se c'è, si toglie e il resto si confronta in maiuscolo (`CodiciFiscali::normalizza()`). Un prefisso di un altro Paese (`TINDE-`, `TINFR-` …) fa rifiutare l'accesso. Se il codice manca o compare in più di un account, l'accesso viene rifiutato.
 
 Il controllo del formato e del carattere di controllo (omocodie comprese) è nel vincolo `SymbolonCodiceFiscale`.
 
 ### Controllo dei codici attuali
 
-Prima di attivare l'accesso, e prima di rendere il campo unico e controllato, conviene vedere quali account non potrebbero entrare:
+Prima di attivare l'accesso conviene vedere quali account non potrebbero entrare. La segreteria lo fa da **Persone → Codici fiscali** (`/admin/people/codici-fiscali`, permesso *Amministrare gli utenti*): la pagina mostra il riepilogo e gli account da correggere, ciascuno con il collegamento «Modifica» che, dopo il salvataggio, riporta all'elenco. Gli account senza codice si mostrano a richiesta.
+
+Lo stesso controllo da terminale:
 
 ```bash
 drush symbolon:verifica-codici                    # elenca gli account da correggere
@@ -33,7 +35,7 @@ In sviluppo. Per ora ci sono:
 - la pagina delle impostazioni (*Configurazione → Persone → Sýmbolon*), con i dati dell'ente, SPID e CIE;
 - il permesso *Amministrare Sýmbolon*;
 - il vincolo di validazione del codice fiscale;
-- il comando `drush symbolon:verifica-codici`.
+- la pagina *Persone → Codici fiscali* e il comando `drush symbolon:verifica-codici`.
 
 Seguiranno:
 

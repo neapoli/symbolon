@@ -1,0 +1,5 @@
+symbolon.codici_fiscali:
+  title: 'Codici fiscali'
+  route_name: symbolon.codici_fiscali
+  base_route: entity.user.collection
+  weight: 20

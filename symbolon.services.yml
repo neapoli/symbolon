@@ -2,3 +2,6 @@ services:
   logger.channel.symbolon:
     parent: logger.channel_base
     arguments: ['symbolon']
+  symbolon.codici_fiscali:
+    class: '\Drupal\symbolon\CodiciFiscali'
+    arguments: ['@entity_type.manager']

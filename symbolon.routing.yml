@@ -5,3 +5,11 @@ symbolon.settings:
     _title: 'Sýmbolon – Accesso SPID e CIE'
   requirements:
     _permission: 'administer symbolon'
+
+symbolon.codici_fiscali:
+  path: '/admin/people/codici-fiscali'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\CodiciFiscaliController::pagina'
+    _title: 'Codici fiscali del personale'
+  requirements:
+    _permission: 'administer users'
