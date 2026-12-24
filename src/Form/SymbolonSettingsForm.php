@@ -82,6 +82,14 @@ class SymbolonSettingsForm extends ConfigFormBase {
    * {@inheritdoc}
    */
   public function buildForm(array $form, FormStateInterface $form_state) {
+    $form['guida'] = [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#value' => $this->t('Per aderire a SPID e CIE, o passare da microspid a Sýmbolon, segui la <a href=":url">guida all’adesione</a>.', [
+        ':url' => Url::fromRoute('symbolon.guida')->toString(),
+      ]),
+      '#weight' => -100,
+    ];
     $form['attivo'] = [
       '#type' => 'checkbox',
       '#title' => $this->t('Accesso con SPID e CIE attivo'),

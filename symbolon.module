@@ -22,7 +22,8 @@ use Drupal\Core\Url;
  */
 function symbolon_help($route_name, RouteMatchInterface $route_match) {
   if ($route_name === 'help.page.symbolon') {
-    return '<p>' . t("Sýmbolon fa accedere il personale della scuola con SPID e CIE. La persona viene riconosciuta dal codice fiscale scritto nel suo account: chi non ha un account con quel codice non entra, e nessun account viene creato.") . '</p>';
+    return '<p>' . t("Sýmbolon fa accedere il personale della scuola con SPID e CIE. La persona viene riconosciuta dal codice fiscale scritto nel suo account: chi non ha un account con quel codice non entra, e nessun account viene creato.") . '</p>'
+      . '<p>' . t('Per aderire a SPID e CIE, o passare da microspid a Sýmbolon: <a href=":url">guida all’adesione</a>.', [':url' => Url::fromRoute('symbolon.guida')->toString()]) . '</p>';
   }
   return NULL;
 }

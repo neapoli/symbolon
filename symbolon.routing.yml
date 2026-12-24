@@ -6,6 +6,14 @@ symbolon.settings:
   requirements:
     _permission: 'administer symbolon'
 
+symbolon.guida:
+  path: '/admin/config/people/symbolon/adesione'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\GuidaController::adesione'
+    _title: 'Guida all’adesione a SPID e CIE'
+  requirements:
+    _permission: 'administer symbolon'
+
 symbolon.codici_fiscali:
   path: '/admin/people/codici-fiscali'
   defaults:

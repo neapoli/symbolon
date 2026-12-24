@@ -3,3 +3,14 @@ symbolon.codici_fiscali:
   route_name: symbolon.codici_fiscali
   base_route: entity.user.collection
   weight: 20
+
+symbolon.settings_tab:
+  title: 'Impostazioni'
+  route_name: symbolon.settings
+  base_route: symbolon.settings
+
+symbolon.guida:
+  title: 'Guida all’adesione'
+  route_name: symbolon.guida
+  base_route: symbolon.settings
+  weight: 10
