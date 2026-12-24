@@ -6,6 +6,8 @@ La persona viene riconosciuta dal **codice fiscale**, l'unico dato che SPID e CI
 
 Funziona con Drupal 10.3 e successivi, 11 e 12. Ogni scuola aderisce da sé, come fornitore di servizi: a SPID presso AgID, a CIE presso il Ministero dell'Interno, con il proprio codice IPA.
 
+I passaggi per aderire, anche per una scuola che ha già SPID con microspid, sono in [ADESIONE.md](ADESIONE.md).
+
 ## Codice fiscale
 
 Si usa il campo **Codice fiscale** dell'utente (`field_codice_fiscale`), creato da Chrístes, di cui Sýmbolon è un sottomodulo di fatto: lo stesso dato che usano Entýpa e Psiphos. Sýmbolon non aggiunge campi suoi.
@@ -79,6 +81,18 @@ drush --uri=https://www.scuola.edu.it symbolon:certificato --anni=10
 - **Uscita**: chi è entrato con SPID, quando esce dal sito, viene mandato al gestore con una LogoutRequest firmata; il gestore risponde a `…/logout`. Se è il gestore a chiedere l'uscita (LogoutRequest firmata), si chiudono le sessioni dell'account e si risponde con una LogoutResponse firmata.
 - **Prove**: `tests/spid-saml-check/` riproduce i 108 casi di risposta del validatore AgID e alcuni attacchi in più (vedi il suo README). Con spid-sp-test di AgID: metadata e richiesta senza errori, risposte (compresi gli 8 attacchi XSW e quello XSLT) senza errori.
 
+## CIE
+
+L'accesso con la Carta d'Identità Elettronica usa SAML2 come SPID, con le stesse verifiche della risposta, la stessa tracciatura e lo stesso certificato; cambiano indirizzi, metadata e gestore.
+
+- **Indirizzi** propri: `/symbolon/cie/metadata`, `/symbolon/cie/acs`, `/symbolon/cie/logout`; l'accesso parte da `/symbolon/cie/login`. L'entityID è l'indirizzo dei metadata CIE, salvo un valore nelle impostazioni.
+- **Metadata** secondo lo schema del Ministero: contatto `administrative` con le estensioni `cie:` (Public, IPACode, Municipality, Province, Country) e `Company`; si chiede solo il codice fiscale. Per questo nei dati dell'ente c'è anche la **sigla della provincia**.
+- **Gestore**: il server CIE del Ministero, in **produzione** o in **preproduzione** (per le prove di adesione). Indirizzi e certificato di firma sono scritti nel modulo (`RegistroIdp::CIE`), presi dai metadata pubblicati dal Ministero: il certificato scade nel 2038.
+- **Differenza da SPID**: nell'Assertion il Format dell'Issuer può mancare, come prevede il profilo CIE di spid-sp-test (che salta le prove 70 e 71). Una risposta CIE mandata agli indirizzi SPID, o il contrario, viene rifiutata.
+- **Pulsante**: «Entra con CIE» con la grafica ufficiale (`assets/cie-graphics`, da italia/cie-graphics), accanto a «Entra con SPID» sopra il form; si accende con *Mostra il pulsante «Entra con CIE»* e l'accesso generale attivo.
+- **Adesione**: dal portale dei fornitori di servizi del Ministero dell'Interno, con l'indirizzo dei metadata CIE; prima in preproduzione, poi in produzione.
+- **Prove**: spid-sp-test, profilo `cie-sp-public`: metadata e richiesta senza errori, risposte (compresi gli attacchi XSW) senza errori; i 108 casi del validatore e le prove in più di `tests/spid-saml-check/` anche con `SISTEMA=cie`.
+
 ## Stato
 
 In sviluppo. Per ora ci sono:
@@ -89,8 +103,9 @@ In sviluppo. Per ora ci sono:
 - certificato (anche la sua creazione secondo l'Avviso SPID n. 29), indirizzi e metadata firmati di SPID;
 - elenco dei gestori dal registro AgID con firma verificata, pulsante ufficiale «Entra con SPID», richiesta firmata e tracciatura per 24 mesi;
 - verifica della risposta, accesso per codice fiscale e uscita SPID, provati con spid-saml-check e spid-sp-test;
+- accesso e uscita con la CIE (SAML2), pulsante ufficiale «Entra con CIE», provati allo stesso modo;
 - la pagina *Persone → Codici fiscali* e il comando `drush symbolon:verifica-codici`.
 
 Seguiranno:
 
-- l'accesso CIE (SAML2) e il suo pulsante ufficiale.
+- l'adesione di una prima scuola a SPID e CIE e le prove con i gestori veri.

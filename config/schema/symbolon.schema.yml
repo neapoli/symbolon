@@ -18,6 +18,9 @@ symbolon.settings:
         comune:
           type: label
           label: 'Comune della sede'
+        provincia:
+          type: string
+          label: 'Sigla della provincia'
         email:
           type: email
           label: 'Email di contatto'
@@ -74,3 +77,27 @@ symbolon.settings:
         attivo:
           type: boolean
           label: 'CIE attiva'
+        ambiente:
+          type: string
+          label: 'Gestore CIE: produzione o preproduzione'
+          constraints:
+            Choice:
+              - produzione
+              - preproduzione
+        livello:
+          type: string
+          label: 'Livello di autenticazione CIE'
+          constraints:
+            Choice:
+              - SpidL1
+              - SpidL2
+              - SpidL3
+        entity_id:
+          type: string
+          label: 'entityID per la CIE'
+        indice:
+          type: integer
+          label: 'Indice di AssertionConsumerService e AttributeConsumingService per la CIE'
+        prova_metadata:
+          type: string
+          label: 'File dei metadata di un gestore CIE di prova (solo per le prove)'

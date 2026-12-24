@@ -54,33 +54,43 @@ function symbolon_theme() {
         'dimensione' => 'm',
       ],
     ],
+    'symbolon_pulsante_cie' => [
+      'variables' => [
+        'url' => '',
+        'immagine' => '',
+      ],
+    ],
   ];
 }
 
 /**
  * Implements hook_form_FORM_ID_alter() for user_login_form.
  *
- * Il pulsante «Entra con SPID» sopra nome utente e password, se l'accesso
- * con SPID è attivo e l'elenco dei gestori c'è.
+ * I pulsanti «Entra con SPID» ed «Entra con CIE» sopra nome utente e
+ * password, ciascuno se è acceso (SPID anche solo se c'è l'elenco dei
+ * gestori).
  */
 function symbolon_form_user_login_form_alter(array &$form, FormStateInterface $form_state) {
   $config = \Drupal::config('symbolon.settings');
   $form['#cache']['tags'][] = 'config:symbolon.settings';
   $form['#cache']['tags'][] = 'symbolon_registro_idp';
-  if (!$config->get('attivo') || !$config->get('spid.attivo')) {
+  if (!$config->get('attivo')) {
     return;
   }
-  $gestori = \Drupal::service('symbolon.spid.registro')->gestori();
-  if (!$gestori) {
+  $registro = \Drupal::service('symbolon.spid.registro');
+  $gestori = $config->get('spid.attivo') ? $registro->gestori() : [];
+  $cie = $config->get('cie.attivo') ? $registro->gestoreCie() : NULL;
+  if (!$gestori && !$cie) {
     return;
   }
 
-  $percorso = \Drupal::service('extension.list.module')->getPath('symbolon') . '/assets/spid-sp-access-button/img/';
+  $modulo = \Drupal::service('extension.list.module')->getPath('symbolon');
+  $percorso = $modulo . '/assets/spid-sp-access-button/img/';
   $file = \Drupal::service('file_url_generator');
   $destinazione = \Drupal::request()->query->get('destination');
+  $opzioni = $destinazione ? ['query' => ['destination' => $destinazione]] : [];
   $elenco = [];
   foreach ($gestori as $chiave => $gestore) {
-    $opzioni = $destinazione ? ['query' => ['destination' => $destinazione]] : [];
     $elenco[] = [
       'entity_id' => $gestore['entity_id'],
       'nome' => $gestore['nome'],
@@ -89,14 +99,41 @@ function symbolon_form_user_login_form_alter(array &$form, FormStateInterface $f
     ];
   }
 
-  $form['symbolon_spid'] = [
-    '#theme' => 'symbolon_pulsante_spid',
-    '#gestori' => $elenco,
-    '#icona' => $file->generateString($percorso . 'spid-ico-circle-bb.svg'),
-    '#dimensione' => 'm',
+  $pulsanti = [];
+  if ($elenco) {
+    $pulsanti['spid'] = [
+      '#theme' => 'symbolon_pulsante_spid',
+      '#gestori' => $elenco,
+      '#icona' => $file->generateString($percorso . 'spid-ico-circle-bb.svg'),
+      '#dimensione' => 'm',
+    ];
+  }
+  if ($cie) {
+    $pulsanti['cie'] = [
+      '#theme' => 'symbolon_pulsante_cie',
+      '#url' => Url::fromRoute('symbolon.cie.login', [], $opzioni)->toString(),
+      '#immagine' => $file->generateString($modulo . '/assets/cie-graphics/entra_con_cie.svg'),
+    ];
+  }
+
+  // In alto la riga dei pulsanti (SPID, poi CIE, con la stessa
+  // visibilità), sotto una separazione e il form con nome utente e password.
+  $form['symbolon_accesso'] = [
+    '#type' => 'container',
     '#weight' => -100,
+    '#attributes' => ['class' => ['symbolon-accesso']],
     '#attached' => ['library' => ['symbolon/pulsante-spid']],
     '#cache' => ['contexts' => ['url.query_args:destination']],
+    'pulsanti' => [
+      '#type' => 'container',
+      '#attributes' => ['class' => ['symbolon-accesso__pulsanti']],
+    ] + $pulsanti,
+    'oppure' => [
+      '#type' => 'html_tag',
+      '#tag' => 'p',
+      '#attributes' => ['class' => ['symbolon-accesso__oppure']],
+      '#value' => t('oppure con nome utente e password'),
+    ],
   ];
 }
 

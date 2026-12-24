@@ -21,6 +21,7 @@ symbolon.spid.metadata:
   defaults:
     _controller: '\Drupal\symbolon\Controller\SpidController::metadata'
     serie: symbolon
+    sistema: spid
   requirements:
     _access: 'TRUE'
   options:
@@ -31,6 +32,7 @@ symbolon.spid.metadata_microspid:
   defaults:
     _controller: '\Drupal\symbolon\Controller\SpidController::metadata'
     serie: microspid
+    sistema: spid
   requirements:
     _access: 'TRUE'
   options:
@@ -56,6 +58,7 @@ symbolon.spid.acs:
   defaults:
     _controller: '\Drupal\symbolon\Controller\SpidController::acs'
     serie: symbolon
+    sistema: spid
   methods: [POST]
   requirements:
     _access: 'TRUE'
@@ -67,6 +70,7 @@ symbolon.spid.acs_microspid:
   defaults:
     _controller: '\Drupal\symbolon\Controller\SpidController::acs'
     serie: microspid
+    sistema: spid
   methods: [POST]
   requirements:
     _access: 'TRUE'
@@ -80,6 +84,7 @@ symbolon.spid.logout:
   defaults:
     _controller: '\Drupal\symbolon\Controller\SpidController::logout'
     serie: symbolon
+    sistema: spid
   methods: [POST]
   requirements:
     _access: 'TRUE'
@@ -91,6 +96,52 @@ symbolon.spid.logout_microspid:
   defaults:
     _controller: '\Drupal\symbolon\Controller\SpidController::logout'
     serie: microspid
+    sistema: spid
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+# CIE: una serie sola di indirizzi (microspid non aveva la CIE).
+symbolon.cie.metadata:
+  path: '/symbolon/cie/metadata'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::metadata'
+    serie: cie
+    sistema: cie
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+symbolon.cie.login:
+  path: '/symbolon/cie/login'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::loginCie'
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+symbolon.cie.acs:
+  path: '/symbolon/cie/acs'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::acs'
+    serie: cie
+    sistema: cie
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+symbolon.cie.logout:
+  path: '/symbolon/cie/logout'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::logout'
+    serie: cie
+    sistema: cie
   methods: [POST]
   requirements:
     _access: 'TRUE'

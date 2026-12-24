@@ -114,6 +114,14 @@ class SymbolonSettingsForm extends ConfigFormBase {
       '#size' => 30,
       '#config_target' => 'symbolon.settings:ente.comune',
     ];
+    $form['ente']['provincia'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Sigla della provincia'),
+      '#description' => $this->t('Va nei metadata CIE (Province), ad esempio «MI».'),
+      '#size' => 4,
+      '#maxlength' => 2,
+      '#config_target' => 'symbolon.settings:ente.provincia',
+    ];
     $form['ente']['email'] = [
       '#type' => 'email',
       '#title' => $this->t('Email di contatto'),
@@ -222,6 +230,63 @@ class SymbolonSettingsForm extends ConfigFormBase {
       '#title' => $this->t('Mostra il pulsante «Entra con CIE»'),
       '#config_target' => 'symbolon.settings:cie.attivo',
     ];
+    $form['cie']['adesione'] = [
+      '#type' => 'item',
+      '#title' => $this->t('Adesione'),
+      '#markup' => $this->t("La scuola aderisce dal portale dei fornitori di servizi del Ministero dell'Interno, con i metadata a questo indirizzo: <a href=\":url\">@url</a>. Si prova prima nell'ambiente di preproduzione; il pulsante si accende solo dopo l'approvazione in produzione.", [
+        ':url' => $this->indirizzi->url('metadata', 'cie'),
+        '@url' => $this->indirizzi->url('metadata', 'cie'),
+      ]),
+    ];
+    $form['cie']['cie_ambiente'] = [
+      '#type' => 'radios',
+      '#title' => $this->t('Gestore CIE'),
+      '#options' => [
+        'produzione' => $this->t('Produzione (@url)', ['@url' => RegistroIdp::CIE['produzione']]),
+        'preproduzione' => $this->t('Preproduzione, per le prove di adesione (@url)', ['@url' => RegistroIdp::CIE['preproduzione']]),
+      ],
+      '#config_target' => 'symbolon.settings:cie.ambiente',
+    ];
+    $form['cie']['cie_livello'] = [
+      '#type' => 'select',
+      '#title' => $this->t('Livello di sicurezza'),
+      '#options' => [
+        'SpidL1' => $this->t('Livello 1: nome utente e password delle credenziali CIE'),
+        'SpidL2' => $this->t('Livello 2: anche un codice temporaneo o l’app CieID (consigliato)'),
+        'SpidL3' => $this->t('Livello 3: la carta letta dal telefono o dal lettore'),
+      ],
+      '#config_target' => 'symbolon.settings:cie.livello',
+    ];
+    $form['cie']['cie_entity_id'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('entityID per la CIE'),
+      '#description' => $this->t("Vuoto: l'indirizzo dei metadata CIE (@url). Se la scuola ha già aderito alla CIE con un altro entityID, va copiato identico.", ['@url' => $this->indirizzi->url('metadata', 'cie')]),
+      '#maxlength' => 512,
+      '#config_target' => 'symbolon.settings:cie.entity_id',
+    ];
+    $form['cie']['avanzate'] = [
+      '#type' => 'details',
+      '#title' => $this->t('Avanzate'),
+    ];
+    $form['cie']['avanzate']['cie_indice'] = [
+      '#type' => 'number',
+      '#title' => $this->t('Indice'),
+      '#description' => $this->t('Indice di AssertionConsumerService e AttributeConsumingService nei metadata CIE: 0, salvo diversa indicazione.'),
+      '#min' => 0,
+      '#max' => 99,
+      '#config_target' => 'symbolon.settings:cie.indice',
+    ];
+    $form['cie']['avanzate']['cie_prova_metadata'] = [
+      '#type' => 'textfield',
+      '#title' => $this->t('Metadata di un gestore CIE di prova'),
+      '#description' => $this->t('Solo per le prove (ad esempio spid-saml-check): il percorso sul server del file dei metadata. Vuoto per il gestore vero.'),
+      '#maxlength' => 512,
+      '#config_target' => 'symbolon.settings:cie.prova_metadata',
+    ];
+    if ($this->config('symbolon.settings')->get('cie.prova_metadata')) {
+      $form['cie']['avanzate']['#open'] = TRUE;
+      $this->messenger()->addWarning($this->t('CIE: è impostato un gestore di prova al posto di quello del Ministero.'));
+    }
 
     return parent::buildForm($form, $form_state);
   }

@@ -4,6 +4,7 @@ ente:
   nome: ''
   codice_ipa: ''
   comune: ''
+  provincia: ''
   email: ''
   telefono: ''
 spid:
@@ -18,4 +19,9 @@ spid:
   servizio_descrizione: "Accesso del personale della scuola all'area riservata del sito"
   prova_metadata: ''
 cie:
-  attivo: true
+  attivo: false
+  ambiente: produzione
+  livello: SpidL2
+  entity_id: ''
+  indice: 0
+  prova_metadata: ''
