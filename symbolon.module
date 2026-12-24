@@ -12,7 +12,10 @@
  * Gli hook sono procedurali per restare compatibili con Drupal 10.3.
  */
 
+use Drupal\Core\Entity\EntityTypeInterface;
+use Drupal\Core\Form\FormStateInterface;
 use Drupal\Core\Routing\RouteMatchInterface;
+use Drupal\Core\Url;
 
 /**
  * Implements hook_help().
@@ -22,4 +25,108 @@ function symbolon_help($route_name, RouteMatchInterface $route_match) {
     return '<p>' . t("Sýmbolon fa accedere il personale della scuola con SPID e CIE. La persona viene riconosciuta dal codice fiscale scritto nel suo account: chi non ha un account con quel codice non entra, e nessun account viene creato.") . '</p>';
   }
   return NULL;
+}
+
+/**
+ * Implements hook_entity_bundle_field_info_alter().
+ *
+ * Il codice fiscale degli utenti (campo di Chrístes) deve essere valido e non
+ * già usato da un altro account: SPID e CIE riconoscono la persona dal codice.
+ * Il controllo vale nei moduli (scheda dell'utente); i salvataggi fatti dal
+ * codice non passano dalla validazione, per quelli resta la pagina «Codici
+ * fiscali».
+ */
+function symbolon_entity_bundle_field_info_alter(&$fields, EntityTypeInterface $entity_type, $bundle) {
+  if ($entity_type->id() === 'user' && isset($fields['field_codice_fiscale'])) {
+    $fields['field_codice_fiscale']->addConstraint('SymbolonCodiceFiscale');
+  }
+}
+
+/**
+ * Implements hook_theme().
+ */
+function symbolon_theme() {
+  return [
+    'symbolon_pulsante_spid' => [
+      'variables' => [
+        'gestori' => [],
+        'icona' => '',
+        'dimensione' => 'm',
+      ],
+    ],
+  ];
+}
+
+/**
+ * Implements hook_form_FORM_ID_alter() for user_login_form.
+ *
+ * Il pulsante «Entra con SPID» sopra nome utente e password, se l'accesso
+ * con SPID è attivo e l'elenco dei gestori c'è.
+ */
+function symbolon_form_user_login_form_alter(array &$form, FormStateInterface $form_state) {
+  $config = \Drupal::config('symbolon.settings');
+  $form['#cache']['tags'][] = 'config:symbolon.settings';
+  $form['#cache']['tags'][] = 'symbolon_registro_idp';
+  if (!$config->get('attivo') || !$config->get('spid.attivo')) {
+    return;
+  }
+  $gestori = \Drupal::service('symbolon.spid.registro')->gestori();
+  if (!$gestori) {
+    return;
+  }
+
+  $percorso = \Drupal::service('extension.list.module')->getPath('symbolon') . '/assets/spid-sp-access-button/img/';
+  $file = \Drupal::service('file_url_generator');
+  $destinazione = \Drupal::request()->query->get('destination');
+  $elenco = [];
+  foreach ($gestori as $chiave => $gestore) {
+    $opzioni = $destinazione ? ['query' => ['destination' => $destinazione]] : [];
+    $elenco[] = [
+      'entity_id' => $gestore['entity_id'],
+      'nome' => $gestore['nome'],
+      'url' => Url::fromRoute('symbolon.spid.login', ['gestore' => $chiave], $opzioni)->toString(),
+      'logo' => $gestore['logo'] ? $file->generateString($percorso . $gestore['logo']) : '',
+    ];
+  }
+
+  $form['symbolon_spid'] = [
+    '#theme' => 'symbolon_pulsante_spid',
+    '#gestori' => $elenco,
+    '#icona' => $file->generateString($percorso . 'spid-ico-circle-bb.svg'),
+    '#dimensione' => 'm',
+    '#weight' => -100,
+    '#attached' => ['library' => ['symbolon/pulsante-spid']],
+    '#cache' => ['contexts' => ['url.query_args:destination']],
+  ];
+}
+
+/**
+ * Implements hook_cron().
+ *
+ * Aggiorna una volta al giorno l'elenco dei gestori dal registro AgID e
+ * cancella la tracciatura più vecchia di 24 mesi.
+ */
+function symbolon_cron() {
+  if (class_exists('\RobRichards\XMLSecLibs\XMLSecurityDSig')) {
+    $registro = \Drupal::service('symbolon.spid.registro');
+    $prima = $registro->stato()['aggiornato'];
+    $registro->aggiornaSeServe();
+    if ($registro->stato()['aggiornato'] !== $prima) {
+      \Drupal::service('cache_tags.invalidator')->invalidateTags(['symbolon_registro_idp']);
+    }
+  }
+  \Drupal::service('symbolon.tracciatura')->pulisci();
+}
+
+/**
+ * Implements hook_user_logout().
+ *
+ * Chi è entrato con SPID esce anche dal gestore: i dati della sessione
+ * passano a UscitaSpid, che manda la richiesta di uscita.
+ */
+function symbolon_user_logout($account) {
+  $request = \Drupal::request();
+  if ($request->hasSession() && ($sessione = $request->getSession()->get('symbolon_spid'))) {
+    $request->attributes->set('_symbolon_spid_uscita', $sessione);
+  }
 }

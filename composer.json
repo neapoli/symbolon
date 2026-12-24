@@ -25,6 +25,9 @@
     "require": {
         "drupal/core": "^10.3 || ^11 || ^12"
     },
+    "suggest": {
+        "robrichards/xmlseclibs": "Necessaria per SPID e CIE: firma dei metadata e delle richieste, verifica delle risposte (^3.2 || ^5.0)"
+    },
     "minimum-stability": "dev",
     "prefer-stable": true
 }

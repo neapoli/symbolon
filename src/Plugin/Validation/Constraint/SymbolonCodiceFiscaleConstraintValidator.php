@@ -2,17 +2,35 @@
 
 namespace Drupal\symbolon\Plugin\Validation\Constraint;
 
+use Drupal\Core\DependencyInjection\ContainerInjectionInterface;
+use Drupal\Core\Entity\EntityTypeManagerInterface;
+use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
 
 /**
- * Controlla formato e carattere di controllo del codice fiscale.
+ * Controlla formato, carattere di controllo e unicità del codice fiscale.
  *
  * Accetta anche i codici con omocodia (cifre sostituite da lettere).
  * Non controlla i codici numerici di 11 cifre: sono di enti e società,
  * mentre SPID e CIE qui servono a persone fisiche.
  */
-class SymbolonCodiceFiscaleConstraintValidator extends ConstraintValidator {
+class SymbolonCodiceFiscaleConstraintValidator extends ConstraintValidator implements ContainerInjectionInterface {
+
+  /**
+   * Costruttore.
+   *
+   * @param \Drupal\Core\Entity\EntityTypeManagerInterface $entityTypeManager
+   *   Per cercare altri account con lo stesso codice.
+   */
+  public function __construct(protected EntityTypeManagerInterface $entityTypeManager) {}
+
+  /**
+   * {@inheritdoc}
+   */
+  public static function create(ContainerInterface $container) {
+    return new static($container->get('entity_type.manager'));
+  }
 
   /**
    * Valori dei caratteri in posizione dispari (1ª, 3ª, … 15ª).
@@ -71,7 +89,33 @@ class SymbolonCodiceFiscaleConstraintValidator extends ConstraintValidator {
       elseif (!self::controlloValido($codice)) {
         $this->context->addViolation($constraint->controllo, ['%value' => $codice]);
       }
+      elseif ($altro = $this->altroAccount($item->getEntity(), $item->getFieldDefinition()->getName(), $codice)) {
+        $this->context->addViolation($constraint->doppio, ['%value' => $codice, '%account' => $altro]);
+      }
     }
+  }
+
+  /**
+   * Il nome di un altro account con lo stesso codice, o NULL.
+   *
+   * Il confronto nel database non distingue maiuscole e minuscole (collation
+   * del sito), quindi trova anche i codici salvati in minuscolo.
+   */
+  protected function altroAccount($entity, string $campo, string $codice): ?string {
+    $storage = $this->entityTypeManager->getStorage($entity->getEntityTypeId());
+    $query = $storage->getQuery()
+      ->accessCheck(FALSE)
+      ->condition($campo, $codice)
+      ->range(0, 1);
+    if (!$entity->isNew()) {
+      $query->condition($entity->getEntityType()->getKey('id'), $entity->id(), '<>');
+    }
+    $ids = $query->execute();
+    if (!$ids) {
+      return NULL;
+    }
+    $altro = $storage->load(reset($ids));
+    return $altro ? (string) $altro->label() : NULL;
   }
 
   /**

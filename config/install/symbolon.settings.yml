@@ -3,10 +3,19 @@ attivo: false
 ente:
   nome: ''
   codice_ipa: ''
+  comune: ''
   email: ''
   telefono: ''
 spid:
   attivo: true
   livello: SpidL2
+  entity_id: ''
+  percorsi: symbolon
+  indice: 0
+  attributi:
+    - fiscalNumber
+  servizio_nome: 'Accesso del personale'
+  servizio_descrizione: "Accesso del personale della scuola all'area riservata del sito"
+  prova_metadata: ''
 cie:
   attivo: true

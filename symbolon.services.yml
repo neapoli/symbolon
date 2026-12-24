@@ -5,3 +5,32 @@ services:
   symbolon.codici_fiscali:
     class: '\Drupal\symbolon\CodiciFiscali'
     arguments: ['@entity_type.manager']
+  symbolon.certificato:
+    class: \Drupal\symbolon\Certificato
+    arguments: ['@file_system', '@stream_wrapper_manager']
+  symbolon.spid.indirizzi:
+    class: \Drupal\symbolon\Spid\Indirizzi
+    arguments: ['@config.factory', '@request_stack']
+  symbolon.spid.metadata:
+    class: \Drupal\symbolon\Spid\Metadata
+    arguments: ['@config.factory', '@symbolon.spid.indirizzi', '@symbolon.certificato', '@uuid']
+  symbolon.spid.registro:
+    class: \Drupal\symbolon\Spid\RegistroIdp
+    arguments: ['@http_client', '@state', '@config.factory', '@datetime.time', '@logger.channel.symbolon']
+  symbolon.tracciatura:
+    class: \Drupal\symbolon\Tracciatura
+    arguments: ['@database', '@datetime.time']
+  symbolon.spid.richiesta:
+    class: \Drupal\symbolon\Spid\Richiesta
+    arguments: ['@config.factory', '@symbolon.spid.indirizzi', '@symbolon.certificato', '@uuid', '@datetime.time']
+  symbolon.spid.risposta:
+    class: \Drupal\symbolon\Spid\Risposta
+    arguments: ['@config.factory', '@symbolon.spid.indirizzi', '@symbolon.spid.registro', '@symbolon.tracciatura', '@datetime.time']
+  symbolon.spid.uscita:
+    class: \Drupal\symbolon\Spid\Uscita
+    arguments: ['@symbolon.spid.indirizzi', '@symbolon.certificato', '@symbolon.spid.registro', '@symbolon.tracciatura', '@uuid', '@datetime.time']
+  symbolon.spid.uscita_subscriber:
+    class: \Drupal\symbolon\EventSubscriber\UscitaSpid
+    arguments: ['@symbolon.spid.uscita', '@symbolon.tracciatura', '@logger.channel.symbolon']
+    tags:
+      - { name: event_subscriber }

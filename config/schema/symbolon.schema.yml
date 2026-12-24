@@ -15,6 +15,9 @@ symbolon.settings:
         codice_ipa:
           type: string
           label: 'Codice IPA'
+        comune:
+          type: label
+          label: 'Comune della sede'
         email:
           type: email
           label: 'Email di contatto'
@@ -36,6 +39,34 @@ symbolon.settings:
               - SpidL1
               - SpidL2
               - SpidL3
+        entity_id:
+          type: string
+          label: 'entityID del fornitore di servizi (vuoto: indirizzo dei metadata)'
+        percorsi:
+          type: string
+          label: 'Indirizzi di metadata, ACS e logout'
+          constraints:
+            Choice:
+              - symbolon
+              - microspid
+        indice:
+          type: integer
+          label: 'Indice di AssertionConsumerService e AttributeConsumingService'
+        attributi:
+          type: sequence
+          label: 'Attributi SPID richiesti'
+          sequence:
+            type: string
+            label: 'Attributo'
+        servizio_nome:
+          type: label
+          label: 'Nome del servizio nei metadata'
+        servizio_descrizione:
+          type: label
+          label: 'Descrizione del servizio nei metadata'
+        prova_metadata:
+          type: string
+          label: 'File dei metadata dei gestori di prova, uno per riga (solo per le prove)'
     cie:
       type: mapping
       label: 'CIE'

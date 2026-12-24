@@ -13,3 +13,86 @@ symbolon.codici_fiscali:
     _title: 'Codici fiscali del personale'
   requirements:
     _permission: 'administer users'
+
+# Metadata SPID: due indirizzi, risponde solo quello della serie scelta nelle
+# impostazioni (microspid per le scuole già accreditate con microspid).
+symbolon.spid.metadata:
+  path: '/symbolon/spid/metadata'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::metadata'
+    serie: symbolon
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+symbolon.spid.metadata_microspid:
+  path: '/microspid_metadata'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::metadata'
+    serie: microspid
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+# Avvio dell'accesso con SPID: crea la richiesta firmata e la manda al
+# gestore scelto. Aperto anche a chi è già entrato: se l'accesso riesce, si
+# entra nell'account confermato dal gestore.
+symbolon.spid.login:
+  path: '/symbolon/spid/login/{gestore}'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::login'
+  requirements:
+    _access: 'TRUE'
+    gestore: '[0-9a-f]{12}'
+  options:
+    no_cache: TRUE
+
+# Risposta del gestore (AssertionConsumerService): POST dal gestore, aperto a tutti; risponde solo
+# l'indirizzo della serie scelta.
+symbolon.spid.acs:
+  path: '/symbolon/spid/acs'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::acs'
+    serie: symbolon
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+symbolon.spid.acs_microspid:
+  path: '/microspid_acs'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::acs'
+    serie: microspid
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+# Uscita (SingleLogoutService): POST dal gestore, aperto a tutti; risponde solo
+# l'indirizzo della serie scelta.
+symbolon.spid.logout:
+  path: '/symbolon/spid/logout'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::logout'
+    serie: symbolon
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
+
+symbolon.spid.logout_microspid:
+  path: '/microspid_logout'
+  defaults:
+    _controller: '\Drupal\symbolon\Controller\SpidController::logout'
+    serie: microspid
+  methods: [POST]
+  requirements:
+    _access: 'TRUE'
+  options:
+    no_cache: TRUE
