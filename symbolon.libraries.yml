@@ -1,0 +1,19 @@
+# Pulsante ufficiale «Entra con SPID» (assets/spid-sp-access-button, v.1.11)
+# e «Entra con CIE» (assets/cie-graphics, grafica di italia/cie-graphics).
+pulsante-spid:
+  version: 1.11
+  license:
+    name: EUPL-1.2
+    url: https://github.com/italia/spid-sp-access-button/blob/master/LICENSE.md
+    gpl-compatible: true
+  css:
+    component:
+      assets/spid-sp-access-button/css/spid-sp-access-button.min.css: { minified: true }
+      css/symbolon-spid.css: {}
+  js:
+    assets/spid-sp-access-button/js/spid-sp-access-button.min.js: { minified: true }
+    js/symbolon-spid.js: {}
+  dependencies:
+    - core/jquery
+    - core/drupal
+    - core/once

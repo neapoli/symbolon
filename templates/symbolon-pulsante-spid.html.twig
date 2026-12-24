@@ -1,0 +1,37 @@
+{#
+/**
+ * @file
+ * Pulsante ufficiale «Entra con SPID» (spid-sp-access-button v.1.11, versione GET).
+ *
+ * Variabili:
+ * - gestori: elenco con nome, url (avvio dell'accesso) e logo (indirizzo
+ *   dell'immagine, o vuoto).
+ * - icona: indirizzo dell'icona SPID.
+ * - dimensione: s, m, l o xl.
+ */
+#}
+<div class="symbolon-spid">
+  <a href="#" class="italia-it-button italia-it-button-size-{{ dimensione }} button-spid" spid-idp-button="#symbolon-spid-idp" aria-haspopup="true" aria-expanded="false">
+    <span class="italia-it-button-icon"><img src="{{ icona }}" alt="" /></span>
+    <span class="italia-it-button-text">{{ 'Entra con SPID'|t }}</span>
+  </a>
+  <div id="symbolon-spid-idp" class="spid-idp-button spid-idp-button-tip spid-idp-button-relative">
+    <ul id="symbolon-spid-idp-list" class="spid-idp-button-menu symbolon-spid-casuale" aria-labelledby="spid-idp">
+      {% for gestore in gestori %}
+        <li class="spid-idp-button-link" data-idp="{{ gestore.entity_id }}">
+          <a href="{{ gestore.url }}">
+            <span class="spid-sr-only">{{ gestore.nome }}</span>
+            {% if gestore.logo %}
+              <img src="{{ gestore.logo }}" alt="{{ gestore.nome }}" />
+            {% else %}
+              {{ gestore.nome }}
+            {% endif %}
+          </a>
+        </li>
+      {% endfor %}
+      <li class="spid-idp-support-link"><a class="dropdown-item" href="https://www.spid.gov.it">{{ 'Maggiori informazioni'|t }}</a></li>
+      <li class="spid-idp-support-link"><a class="dropdown-item" href="https://www.spid.gov.it/richiedi-spid">{{ 'Non hai SPID?'|t }}</a></li>
+      <li class="spid-idp-support-link"><a class="dropdown-item" href="https://www.spid.gov.it/serve-aiuto">{{ 'Serve aiuto?'|t }}</a></li>
+    </ul>
+  </div>
+</div>

@@ -1,0 +1,72 @@
+/**
+ * @file
+ * Correzioni del pulsante ufficiale SPID dentro i temi del sito.
+ *
+ * Bootstrap Italia mette box-sizing: border-box su tutto: i loghi dei
+ * gestori (altezza 25px con 10px di spazio sopra e sotto) resterebbero alti
+ * 5px. Il pulsante è pensato con il calcolo normale (content-box).
+ */
+.symbolon-spid .spid-idp-button .spid-idp-button-menu li > a img,
+.symbolon-spid .italia-it-button > span img {
+  box-sizing: content-box;
+  max-width: none;
+}
+
+.symbolon-spid .spid-idp-button .spid-idp-button-menu li > a img {
+  padding-right: 10px;
+}
+
+/* Riga dei pulsanti SPID e CIE sopra il form, poi la separazione. */
+.symbolon-accesso {
+  margin-bottom: 1.5rem;
+}
+
+.symbolon-accesso__pulsanti {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: flex-start;
+}
+
+.symbolon-accesso__oppure {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  font-size: 0.9rem;
+}
+
+.symbolon-accesso__oppure::before,
+.symbolon-accesso__oppure::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid currentColor;
+  opacity: 0.5;
+}
+
+/* Sul telefono i pulsanti uno sotto l'altro, larghi quanto la colonna. */
+@media (max-width: 575.98px) {
+  .symbolon-accesso__pulsanti {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Pulsante «Entra con CIE»: largo come «Entra con SPID» (misura m, 220 px),
+   così uno sotto l'altro sono allineati. */
+.symbolon-pulsante-cie {
+  display: inline-block;
+  line-height: 0;
+}
+
+.symbolon-pulsante-cie img {
+  display: block;
+  width: 220px;
+  max-width: 100%;
+  height: auto;
+}
+
+.symbolon-pulsante-cie:focus-visible {
+  outline: 3px solid #ffbf47;
+  outline-offset: 2px;
+}

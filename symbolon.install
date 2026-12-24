@@ -1,0 +1,132 @@
+<?php
+
+/**
+ * @file
+ * Installazione e aggiornamenti di Sýmbolon.
+ */
+
+use Drupal\symbolon\Tracciatura;
+
+/**
+ * Implements hook_schema().
+ */
+function symbolon_schema() {
+  return [
+    'symbolon_tracciatura' => Tracciatura::schema(),
+  ];
+}
+
+/**
+ * Implements hook_install().
+ */
+function symbolon_install() {
+  \Drupal::service('symbolon.certificato')->preparaCartella();
+}
+
+/**
+ * Implements hook_requirements().
+ */
+function symbolon_requirements($phase) {
+  $requisiti = [];
+  if ($phase === 'runtime' || $phase === 'install') {
+    $presente = class_exists('\RobRichards\XMLSecLibs\XMLSecurityDSig');
+    $requisiti['symbolon_xmlseclibs'] = [
+      'title' => t('Sýmbolon: libreria xmlseclibs'),
+      'value' => $presente ? t('Presente') : t('Mancante'),
+      'severity' => $presente ? REQUIREMENT_OK : REQUIREMENT_WARNING,
+      'description' => $presente ? '' : t('Serve per firmare i metadata e verificare le risposte di SPID e CIE: <code>composer require robrichards/xmlseclibs</code>.'),
+    ];
+  }
+  if ($phase === 'runtime' && !\Drupal::service('stream_wrapper_manager')->isValidScheme('private')) {
+    $requisiti['symbolon_private'] = [
+      'title' => t('Sýmbolon: cartella privata'),
+      'value' => t('Non configurata'),
+      'severity' => REQUIREMENT_ERROR,
+      'description' => t('Certificato e chiave di SPID stanno nella cartella privata dei file: impostare <code>$settings[\'file_private_path\']</code> in settings.php.'),
+    ];
+  }
+  return $requisiti;
+}
+
+/**
+ * Nuove impostazioni SPID (entityID, indirizzi, attributi) e cartella del certificato.
+ */
+function symbolon_update_10001() {
+  $config = \Drupal::configFactory()->getEditable('symbolon.settings');
+  $predefiniti = [
+    'entity_id' => '',
+    'percorsi' => 'symbolon',
+    'indice' => 0,
+    'attributi' => ['fiscalNumber'],
+    'servizio_nome' => 'Accesso del personale',
+    'servizio_descrizione' => "Accesso del personale della scuola all'area riservata del sito",
+  ];
+  foreach ($predefiniti as $chiave => $valore) {
+    if ($config->get('spid.' . $chiave) === NULL) {
+      $config->set('spid.' . $chiave, $valore);
+    }
+  }
+  $config->save();
+  \Drupal::service('symbolon.certificato')->preparaCartella();
+  return t('Impostazioni SPID aggiunte; cartella private://symbolon/cert pronta.');
+}
+
+/**
+ * Tabella della tracciatura SPID/CIE e impostazione del gestore di prova.
+ */
+function symbolon_update_10002() {
+  $schema = \Drupal::database()->schema();
+  if (!$schema->tableExists('symbolon_tracciatura')) {
+    $schema->createTable('symbolon_tracciatura', Tracciatura::schema());
+  }
+  $config = \Drupal::configFactory()->getEditable('symbolon.settings');
+  if ($config->get('spid.prova_metadata') === NULL) {
+    $config->set('spid.prova_metadata', '')->save();
+  }
+  return t('Tabella symbolon_tracciatura pronta.');
+}
+
+/**
+ * Tracciatura: NameID dato dal gestore, per le sue richieste di uscita.
+ */
+function symbolon_update_10003() {
+  $schema = \Drupal::database()->schema();
+  $tabella = Tracciatura::schema();
+  if (!$schema->fieldExists('symbolon_tracciatura', 'name_id')) {
+    $schema->addField('symbolon_tracciatura', 'name_id', $tabella['fields']['name_id']);
+    $schema->addIndex('symbolon_tracciatura', 'name_id', ['name_id'], $tabella);
+  }
+}
+
+/**
+ * Comune della sede, per il certificato SPID.
+ */
+function symbolon_update_10004() {
+  $config = \Drupal::configFactory()->getEditable('symbolon.settings');
+  if ($config->get('ente.comune') === NULL) {
+    $config->set('ente.comune', '')->save();
+  }
+}
+
+/**
+ * Impostazioni della CIE; la CIE resta spenta finché non la si accende.
+ */
+function symbolon_update_10005() {
+  $config = \Drupal::configFactory()->getEditable('symbolon.settings');
+  $valori = [
+    'cie.attivo' => FALSE,
+    'cie.ambiente' => 'produzione',
+    'cie.livello' => 'SpidL2',
+    'cie.entity_id' => '',
+    'cie.indice' => 0,
+    'cie.prova_metadata' => '',
+    'ente.provincia' => '',
+  ];
+  foreach ($valori as $chiave => $valore) {
+    if ($chiave === 'cie.attivo' || $config->get($chiave) === NULL) {
+      $config->set($chiave, $valore);
+    }
+  }
+  $config->save();
+  return t('CIE: impostazioni aggiunte, accesso CIE spento.');
+}
